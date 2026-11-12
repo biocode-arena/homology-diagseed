@@ -22,9 +22,12 @@ Rank 18 of 26 in the homology Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How DiagSeed works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-It indexes query spaced seeds in exact and reduced amino-acid alphabets and streams database proteins through the index.
-Seed hits are grouped by query and diagonal bin, filtered with ungapped BLOSUM62 scores, and extended by affine-gap Smith-Waterman alignment in a window around the selected diagonal.
-The default build ranks hits using transformed alignment scores, seed and ungapped-score bonuses, and a target-length penalty; output is capped at 4,000 unique targets per query.
+- Indexes query spaced seeds in exact and reduced amino-acid alphabets
+- Groups seed hits from streamed database proteins by query and diagonal bin
+- Filters seed hits with ungapped BLOSUM62 scores
+- Extends candidates with affine-gap Smith-Waterman in a window around the selected diagonal
+- Ranks hits by transformed alignment scores with seed and ungapped-score bonuses and a target-length penalty
+- Reports at most 4,000 unique targets per query
 
 ## Design compared with established tools
 

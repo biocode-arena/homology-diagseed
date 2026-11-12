@@ -552,7 +552,7 @@
     {
       "id": "score",
       "title": "Score surviving alignments",
-      "detail": "For raw ≥56, transform score; add 0.25×seeds + 0.02×ungapped score; subtract a target-length penalty.",
+      "detail": "For raw scores ≥56, transform score; add 0.25×seeds + 0.02×ungapped score; subtract a target-length penalty.",
       "methods": [
         "statistics/uncalibrated_scores/score_threshold_without_significance"
       ],
