@@ -109,7 +109,7 @@
 <text x="28" y="1483.04" font-size="14" fill="#202c3a" font-weight="600">Sort and write ranked hits</text>
 <text x="28" y="1503.32" font-size="12" fill="#56657a">Keep 4,000 unique targets/query; write IDs, rank score R and proxy</text>
 <text x="28" y="1518.32" font-size="12" fill="#56657a">2^−max(R,0), without calibration.</text>
-<text x="28" y="1532.96" font-size="11" fill="#56657a">Drops: duplicate ids and excess hits</text>
+<text x="28" y="1532.96" font-size="11" fill="#56657a">Drops: duplicate IDs and excess hits</text>
 </g>
 <g data-input="queries">
 <rect x="16" y="64" width="218" height="48" fill="#edf2f3" rx="6"/>

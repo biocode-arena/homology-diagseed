@@ -22,5 +22,5 @@
   "ontology_row_count": 30,
   "tool_method_count": 8,
   "ontology_outside_count": 1,
-  "ontology_alt": "DiagSeed ranks 18 of 26 in homology (Combined 6.6, SOTA baseline 21.9). It uses 8 ontology methods; 1 are outside the reference library (1 published in field)."
+  "ontology_alt": "DiagSeed ranks 18 of 26 in homology (Combined 6.6, SOTA baseline 21.9). It uses 8 ontology methods; 1 is outside the reference library (1 published in field)."
 }

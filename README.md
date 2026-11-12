@@ -28,7 +28,7 @@ The default build ranks hits using transformed alignment scores, seed and ungapp
 
 ## Design compared with established tools
 
-![DiagSeed ranks 18 of 26 in homology (Combined 6.6, SOTA baseline 21.9). It uses 8 ontology methods; 1 are outside the reference library (1 published in field).](docs/ontology.svg)
+![DiagSeed ranks 18 of 26 in homology (Combined 6.6, SOTA baseline 21.9). It uses 8 ontology methods; 1 is outside the reference library (1 published in field).](docs/ontology.svg)
 
 *Figure 2. DiagSeed beside the established homology tools. Top: rank and the three scores (0–100); a dark tick on each bar marks the SOTA baseline (Leading SOTA tools). Below: the ontology methods each tool uses, mapped by an LLM onto a draft ontology, and S, their method-level similarity to DiagSeed. Shared methods show design resemblance, not copying, quality or novelty; a method outside the reference library can still be published or textbook.*
 
