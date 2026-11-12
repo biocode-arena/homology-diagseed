@@ -1,0 +1,837 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "DiagSeed",
+  "category": "homology",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "search.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "queries",
+      "label": "Query proteins",
+      "format": "FASTA",
+      "read": true
+    },
+    {
+      "id": "database",
+      "label": "DB proteins",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "hits",
+      "label": "Ranked hits",
+      "format": "TSV: query, target, proxy, score"
+    }
+  ],
+  "stages": [
+    {
+      "id": "encode",
+      "title": "Encode query proteins",
+      "detail": "Read all queries; encode 20 amino acids and an unknown code, preserving residues for alignment.",
+      "methods": [
+        "sequence_representation/alphabet/full_amino_acid_alphabet"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "queries"
+      ],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            267,
+            267
+          ],
+          "snippet": "const char* letters = \"ARNDCQEGHILKMFPSTWYV\";"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            269,
+            269
+          ],
+          "snippet": "AA[static_cast<unsigned char>(letters[i])] = static_cast<uint8_t>(i);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            270,
+            270
+          ],
+          "snippet": "AA[static_cast<unsigned char>(letters[i] + ('a' - 'A'))] = static_cast<uint8_t>(i);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            664,
+            664
+          ],
+          "snippet": "std::vector<Seq> queries = read_all_fasta(argv[1]);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            266,
+            266
+          ],
+          "snippet": "std::fill(std::begin(AA), std::end(AA), BAD_AA);"
+        }
+      ]
+    },
+    {
+      "id": "patterns",
+      "title": "Choose spaced seed patterns",
+      "detail": "Use nine full-alphabet patterns selecting 5 residues and nine reduced-alphabet patterns selecting 6.",
+      "methods": [
+        "seeding/exact_words/spaced_seed"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            315,
+            315
+          ],
+          "snippet": "add({0, 1, 2, 4, 7}, 20, false);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            322,
+            322
+          ],
+          "snippet": "add({0, 1, 4, 6, 10}, 20, false);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            328,
+            328
+          ],
+          "snippet": "add({0, 1, 3, 5, 7, 10}, 12, true);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            336,
+            336
+          ],
+          "snippet": "add({0, 2, 6, 10, 14, 18}, 12, true);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            376,
+            376
+          ],
+          "snippet": "idx.patterns = make_patterns(include_low_weight);"
+        }
+      ]
+    },
+    {
+      "id": "extra",
+      "title": "Add shorter seed patterns",
+      "detail": "Add two full-alphabet patterns selecting 4 residues at positions {0,1,3,6} and {0,2,4,7}.",
+      "methods": [],
+      "condition": "If database file <250 MiB",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            319,
+            319
+          ],
+          "snippet": "add({0, 1, 3, 6}, 20, false);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            320,
+            320
+          ],
+          "snippet": "add({0, 2, 4, 7}, 20, false);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            670,
+            670
+          ],
+          "snippet": "bool include_low_weight = file_size(argv[2]) < LOW_WEIGHT_DB_LIMIT;"
+        }
+      ]
+    },
+    {
+      "id": "index",
+      "title": "Encode and index query seeds",
+      "detail": "Index words, using 12 classes for reduced seeds; query seed starts must be <65,535.",
+      "methods": [
+        "sequence_representation/alphabet/reduced_amino_acid_alphabet"
+      ],
+      "condition": null,
+      "drops": "invalid or >512-occurrence seeds",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            275,
+            275
+          ],
+          "snippet": "GROUP[AA[static_cast<unsigned char>(c)]] = g;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            296,
+            296
+          ],
+          "snippet": "set_group('C', 11);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            352,
+            352
+          ],
+          "snippet": "uint8_t g = GROUP[a];"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            354,
+            354
+          ],
+          "snippet": "code = code * static_cast<uint32_t>(pat.base) + g;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            385,
+            385
+          ],
+          "snippet": "for (std::size_t i = 0; i + pat.len <= s.size() && i < 65535; ++i) {"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            396,
+            396
+          ],
+          "snippet": "uint32_t c = counts[i] <= MAX_BUCKET_OCC ? counts[i] : 0;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            410,
+            410
+          ],
+          "snippet": "if (counts[key] > MAX_BUCKET_OCC) continue;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            411,
+            411
+          ],
+          "snippet": "idx.entries[cursor[key]++] = (q << 16) | static_cast<uint32_t>(i);"
+        }
+      ]
+    },
+    {
+      "id": "scan",
+      "title": "Scan targets for seed matches",
+      "detail": "Scan once; bin matches by query and diagonal/8; skip targets with >50,000 matches or <2 occupied bins.",
+      "methods": [
+        "search_strategy/pass_structure/single_pass"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "database"
+      ],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            676,
+            676
+          ],
+          "snippet": "FastaReader db(argv[2]);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            679,
+            679
+          ],
+          "snippet": "std::vector<Seq> chunk = read_chunk(db);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            692,
+            692
+          ],
+          "snippet": "process_target(chunk[i], queries, idx, counter, cands,"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            503,
+            503
+          ],
+          "snippet": "uint32_t code = encode_seed(t.data() + tp, pat);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            514,
+            514
+          ],
+          "snippet": "int dbin = diag >= 0 ? diag / DIAG_BIN : -((-diag + DIAG_BIN - 1) / DIAG_BIN);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            516,
+            516
+          ],
+          "snippet": "counter.add((static_cast<uint64_t>(q) << 32) | shifted, diag);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            517,
+            517
+          ],
+          "snippet": "if (++seed_hits > MAX_KEYS_PER_TARGET) return;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            522,
+            522
+          ],
+          "snippet": "if (counter.used.size() < MIN_SEEDS) return;"
+        }
+      ]
+    },
+    {
+      "id": "ungapped",
+      "title": "Filter ungapped segments",
+      "detail": "Score the best local segment on each rounded mean diagonal with BLOSUM62; require ≥2 seeds and score ≥18.",
+      "methods": [
+        "prefilter/ungapped_filtering/ungapped_extension"
+      ],
+      "condition": null,
+      "drops": "bins with <2 seeds or score <18",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            527,
+            527
+          ],
+          "snippet": "int diag = static_cast<int>(std::lround(static_cast<double>(counter.diag_sum[slot]) / seeds));"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            528,
+            528
+          ],
+          "snippet": "int ug = ungapped_score(queries[q].aa, t, diag);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            529,
+            529
+          ],
+          "snippet": "if (ug >= MIN_UNGAPPED) cands.push_back({q, diag, seeds, ug});"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            426,
+            426
+          ],
+          "snippet": "int sub = (a < 20 && b < 20) ? BLOSUM62[a][b] : -4;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            427,
+            427
+          ],
+          "snippet": "run = std::max(0, run + sub);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            428,
+            428
+          ],
+          "snippet": "best = std::max(best, run);"
+        }
+      ]
+    },
+    {
+      "id": "candidates",
+      "title": "Select candidate diagonals",
+      "detail": "Keep at most 512 bins per target by ungapped score, then seed count; choose one best bin per query.",
+      "methods": [
+        "prefilter/candidate_selection/ranked_candidate_cutoff"
+      ],
+      "condition": null,
+      "drops": "unselected candidate bins",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            539,
+            539
+          ],
+          "snippet": "if (a.ungapped != b.ungapped) return a.ungapped > b.ungapped;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            540,
+            540
+          ],
+          "snippet": "return a.seeds > b.seeds;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            542,
+            542
+          ],
+          "snippet": "cands.resize(MAX_CANDIDATES_PER_TARGET);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            546,
+            546
+          ],
+          "snippet": "if (a.q != b.q) return a.q < b.q;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            547,
+            547
+          ],
+          "snippet": "if (a.ungapped != b.ungapped) return a.ungapped > b.ungapped;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            548,
+            548
+          ],
+          "snippet": "return a.seeds > b.seeds;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            552,
+            552
+          ],
+          "snippet": "Candidate best = cands[c];"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            554,
+            554
+          ],
+          "snippet": "while (n < cands.size() && cands[n].q == best.q) ++n;"
+        }
+      ]
+    },
+    {
+      "id": "align",
+      "title": "Align candidate windows",
+      "detail": "Run Smith–Waterman in a target window with 80-residue flanks; BLOSUM62, gap open 11, extend 1, unknown −4.",
+      "methods": [
+        "scoring_system/substitution_scoring/matrix_with_affine_gaps"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            436,
+            436
+          ],
+          "snippet": "const int flank = 80;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            437,
+            437
+          ],
+          "snippet": "int start = std::max(0, diag - flank);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            438,
+            438
+          ],
+          "snippet": "int end = std::min<int>(t.size(), diag + static_cast<int>(q.size()) + flank);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            449,
+            449
+          ],
+          "snippet": "e[j] = std::max(h[j] - 11, e[j] - 1);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            450,
+            450
+          ],
+          "snippet": "f = std::max(h[j - 1] - 11, f - 1);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            453,
+            453
+          ],
+          "snippet": "int sub = (a < 20 && b < 20) ? BLOSUM62[a][b] : -4;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            454,
+            454
+          ],
+          "snippet": "int v = std::max(0, std::max(prev_diag + sub, std::max(e[j], f)));"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            556,
+            556
+          ],
+          "snippet": "int sw = smith_waterman_window(q.aa, t, best.diag);"
+        }
+      ]
+    },
+    {
+      "id": "score",
+      "title": "Score surviving alignments",
+      "detail": "For raw ≥56, transform score; add 0.25×seeds + 0.02×ungapped score; subtract a target-length penalty.",
+      "methods": [
+        "statistics/uncalibrated_scores/score_threshold_without_significance"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            557,
+            557
+          ],
+          "snippet": "if (sw >= MIN_SW) {"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            464,
+            464
+          ],
+          "snippet": "float bits = (0.318f * static_cast<float>(raw) + 2.010f) * 1.44269504089f;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            472,
+            472
+          ],
+          "snippet": "float length_penalty = 3.5f * std::log2(1.0f + static_cast<float>(std::max(0, tlen - qlen)) / 180.0f);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            473,
+            473
+          ],
+          "snippet": "return bits + 0.25f * static_cast<float>(seeds) + 0.02f * static_cast<float>(ungapped) - length_penalty;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            559,
+            559
+          ],
+          "snippet": "out[best.q].push_back({rank_score(sw, best.ungapped, best.seeds,"
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "title": "Merge and cap query hits",
+      "detail": "Merge thread-local hits after each chunk; above 9,000 hits per query, retain the best 4,000.",
+      "methods": [],
+      "condition": null,
+      "drops": "hits below the retained 4,000",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            702,
+            702
+          ],
+          "snippet": "for (int q : touched[t]) merge_chunk_hits(hits[q], base[q]);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            587,
+            587
+          ],
+          "snippet": "global.insert(global.end(),"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            591,
+            591
+          ],
+          "snippet": "if (global.size() > PRUNE_AT) prune_hits(global);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            579,
+            579
+          ],
+          "snippet": "if (a.score != b.score) return a.score > b.score;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            580,
+            580
+          ],
+          "snippet": "return a.raw > b.raw;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            582,
+            582
+          ],
+          "snippet": "hits.resize(MAX_HITS);"
+        }
+      ]
+    },
+    {
+      "id": "fallback",
+      "title": "Insert a fallback hit",
+      "detail": "Pair the first query with the saved first target ID; assign raw and rank scores of zero.",
+      "methods": [],
+      "condition": "If no hits and a target ID exists",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            681,
+            681
+          ],
+          "snippet": "if (fallback_target.empty()) fallback_target = chunk[0].id;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            709,
+            709
+          ],
+          "snippet": "if (!any_hit && !queries.empty() && !fallback_target.empty()) {"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            710,
+            710
+          ],
+          "snippet": "hits[0].push_back({0.0f, 0, fallback_target});"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Sort and write ranked hits",
+      "detail": "Keep 4,000 unique targets/query; write IDs, rank score R and proxy 2^−max(R,0), without calibration.",
+      "methods": [],
+      "condition": null,
+      "drops": "duplicate IDs and excess hits",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "search.cpp",
+          "lines": [
+            596,
+            596
+          ],
+          "snippet": "if (a.score != b.score) return a.score > b.score;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            597,
+            597
+          ],
+          "snippet": "if (a.raw != b.raw) return a.raw > b.raw;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            598,
+            598
+          ],
+          "snippet": "return a.target < b.target;"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            604,
+            604
+          ],
+          "snippet": "for (std::size_t i = 0; i < hits.size() && out < MAX_HITS; ++i) {"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            605,
+            605
+          ],
+          "snippet": "if (seen.insert(hits[i].target).second) {"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            636,
+            636
+          ],
+          "snippet": "final_sort(hits[q]);"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            638,
+            638
+          ],
+          "snippet": "double evalue = std::pow(2.0, -static_cast<double>(std::max(h.score, 0.0f)));"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            639,
+            639
+          ],
+          "snippet": "out << queries[q].id << '\\t'"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            643,
+            643
+          ],
+          "snippet": "out << evalue << '\\t';"
+        },
+        {
+          "file": "search.cpp",
+          "lines": [
+            646,
+            646
+          ],
+          "snippet": "out << h.score << '\\n';"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "encode"
+    ],
+    [
+      "patterns"
+    ],
+    [
+      "extra"
+    ],
+    [
+      "index"
+    ],
+    [
+      "scan"
+    ],
+    [
+      "ungapped"
+    ],
+    [
+      "candidates"
+    ],
+    [
+      "align"
+    ],
+    [
+      "score"
+    ],
+    [
+      "merge"
+    ],
+    [
+      "fallback"
+    ],
+    [
+      "write"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 4,
+      "last_row": 9,
+      "label": "Repeat per chunk (~8.4M residues)"
+    }
+  ],
+  "bypass": []
+}

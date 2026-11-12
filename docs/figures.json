@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Encode query proteins",
+    "Choose spaced seed patterns",
+    "Add shorter seed patterns",
+    "Encode and index query seeds",
+    "Scan targets for seed matches",
+    "Filter ungapped segments",
+    "Select candidate diagonals",
+    "Align candidate windows",
+    "Score surviving alignments",
+    "Merge and cap query hits",
+    "Insert a fallback hit",
+    "Sort and write ranked hits"
+  ],
+  "tool": "DiagSeed",
+  "category": "homology",
+  "ontology_task": "homology",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 30,
+  "tool_method_count": 8,
+  "ontology_outside_count": 1,
+  "ontology_alt": "DiagSeed ranks 18 of 26 in homology (Combined 6.6, SOTA baseline 21.9). It uses 8 ontology methods; 1 are outside the reference library (1 published in field)."
+}
